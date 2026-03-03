@@ -37,8 +37,8 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 
 .field{display:flex;flex-direction:column;gap:5px;}
 .field label{font-size:10px;letter-spacing:3px;color:var(--muted);}
-.field input, .field select{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:9px 12px;color:var(--text);font-size:12px;font-family:'Share Tech Mono',monospace;outline:none;width:100%;transition:border-color 0.2s;}
-.field input:focus, .field select:focus{border-color:var(--purple);}
+.field input,.field select{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:9px 12px;color:var(--text);font-size:12px;font-family:'Share Tech Mono',monospace;outline:none;width:100%;transition:border-color 0.2s;}
+.field input:focus,.field select:focus{border-color:var(--purple);}
 .field input::placeholder{color:#332255;}
 .field select option{background:var(--bg3);}
 .field .hint{font-size:10px;color:#443366;line-height:1.5;}
@@ -106,6 +106,7 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 .log-entry.ok{border-left-color:var(--green);background:#081a10;} .log-entry.ok .lm{color:var(--green);}
 .log-entry.alert{border-left-color:var(--red);background:#1a0808;animation:alertPulse 2s ease-out,fadeIn 0.25s ease;} .log-entry.alert .lm{color:var(--red);}
 .log-entry.error{border-left-color:#ffaa44;} .log-entry.error .lm{color:#ffaa44;}
+.log-entry.warn{border-left-color:#ffaa44;background:#1a1005;} .log-entry.warn .lm{color:#ffaa44;}
 .log-entry.sys{border-left-color:#334455;} .log-entry.sys .lm{color:#445566;}
 .log-entry.slots{border-left-color:var(--blue);background:#08101a;} .log-entry.slots .lm{color:var(--blue);}
 .log-entry.ntfy{border-left-color:var(--gold);background:#1a1500;} .log-entry.ntfy .lm{color:var(--gold);}
@@ -124,9 +125,7 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 </head>
 <body>
 
-<!-- ═══════════════════════════════
-     SETUP SCREEN
-═══════════════════════════════ -->
+<!-- ═══════════════ SETUP ═══════════════ -->
 <div id="setup-screen">
   <div id="setup-card">
     <div id="setup-header">
@@ -136,10 +135,10 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
     <div class="setup-body">
 
       <div class="note green">
-        🔒 <strong>Todo es privado.</strong> Tus claves se guardan únicamente en el <code>localStorage</code> de tu navegador. Nunca pasan por ningún servidor intermediario: van directamente desde tu dispositivo a cada servicio.
+        🔒 <strong>Todo es privado.</strong> Tus claves se guardan solo en el <code>localStorage</code> de tu navegador. Nunca pasan por ningún servidor intermediario.
       </div>
 
-      <!-- ── IA PROVIDER ── -->
+      <!-- IA Provider -->
       <div>
         <div class="section-divider">PROVEEDOR DE IA <span style="color:#443366">(obligatorio · gratuito)</span></div>
         <div class="section-fields">
@@ -148,20 +147,20 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
             <select id="cfg-provider" onchange="onProviderChange()">
               <option value="groq">Groq (recomendado · muy rápido)</option>
               <option value="gemini">Google Gemini Flash</option>
-              <option value="openrouter">OpenRouter (modelos variados)</option>
+              <option value="openrouter">OpenRouter (modelos gratuitos)</option>
             </select>
           </div>
           <div class="field">
             <label>API KEY</label>
             <input type="password" id="cfg-ai-key" placeholder="Pega aquí tu API Key…"/>
             <div class="hint" id="provider-hint">
-              Regístrate gratis en <a href="https://console.groq.com" target="_blank" id="provider-link">console.groq.com</a> → API Keys → Create API Key. Sin tarjeta de crédito.
+              Regístrate gratis en <a href="https://console.groq.com" target="_blank">console.groq.com</a> → API Keys → Create API Key. Sin tarjeta de crédito.
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ── TELEGRAM ── -->
+      <!-- Telegram -->
       <div>
         <div class="section-divider">TELEGRAM <span style="color:#443366">(opcional)</span></div>
         <div class="section-fields">
@@ -173,7 +172,7 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
             <div class="field">
               <label>BOT TOKEN</label>
               <input type="password" id="cfg-tg-token" placeholder="123456:ABC-DEF…"/>
-              <div class="hint">Créalo con <strong>@BotFather</strong> en Telegram → /newbot</div>
+              <div class="hint">Créalo con <strong>@BotFather</strong> → /newbot</div>
             </div>
             <div class="field">
               <label>CHAT ID</label>
@@ -184,7 +183,7 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
         </div>
       </div>
 
-      <!-- ── EMAIL ── -->
+      <!-- Email -->
       <div>
         <div class="section-divider">EMAIL <span style="color:#443366">(opcional · vía EmailJS)</span></div>
         <div class="section-fields">
@@ -215,9 +214,7 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
   </div>
 </div>
 
-<!-- ═══════════════════════════════
-     MONITOR SCREEN
-═══════════════════════════════ -->
+<!-- ═══════════════ MONITOR ═══════════════ -->
 <div id="monitor-screen">
   <div id="header">
     <div id="status-dot"></div>
@@ -272,31 +269,37 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 // CONSTANTS
 // ─────────────────────────────────────────────
 const URL_TO_MONITOR = 'https://www.insomniacorp.com/reserves';
-const CORS_PROXY     = 'https://api.allorigins.win/get?url=';
-const STORAGE_KEY    = 'insomnia_monitor_cfg_v4';
+const STORAGE_KEY    = 'insomnia_monitor_cfg_v5';
 
-// Provider configs
+// CORS proxies tried in order — if one fails, next is used
+const CORS_PROXIES = [
+  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  url => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+  url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+  url => `https://thingproxy.freeboard.io/fetch/${encodeURIComponent(url)}`,
+];
+
 const PROVIDERS = {
   groq: {
     name: 'Groq',
     endpoint: 'https://api.groq.com/openai/v1/chat/completions',
     model: 'llama-3.3-70b-versatile',
-    hint: 'Regístrate gratis en <a href="https://console.groq.com" target="_blank">console.groq.com</a> → API Keys → Create API Key. Sin tarjeta de crédito.',
-    authHeader: key => ({ 'Authorization': 'Bearer ' + key }),
+    hint: 'Regístrate gratis en <a href="https://console.groq.com" target="_blank">console.groq.com</a> → API Keys → Create API Key. Sin tarjeta.',
+    headers: key => ({ 'Authorization': 'Bearer ' + key }),
   },
   gemini: {
-    name: 'Google Gemini',
-    endpoint: key => `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`,
+    name: 'Gemini Flash',
+    endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
     model: 'gemini-2.0-flash',
     hint: 'Crea tu key gratis en <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a> → Get API Key. Sin tarjeta.',
-    authHeader: key => ({ 'Authorization': 'Bearer ' + key }),
+    headers: key => ({ 'Authorization': 'Bearer ' + key }),
   },
   openrouter: {
     name: 'OpenRouter',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     model: 'meta-llama/llama-3.3-70b-instruct:free',
-    hint: 'Regístrate gratis en <a href="https://openrouter.ai" target="_blank">openrouter.ai</a> → Keys. Modelos gratuitos disponibles sin tarjeta.',
-    authHeader: key => ({ 'Authorization': 'Bearer ' + key, 'HTTP-Referer': location.origin }),
+    hint: 'Regístrate gratis en <a href="https://openrouter.ai" target="_blank">openrouter.ai</a> → Keys. Modelos gratuitos sin tarjeta.',
+    headers: key => ({ 'Authorization': 'Bearer ' + key, 'HTTP-Referer': location.origin }),
   },
 };
 
@@ -313,7 +316,7 @@ function loadConfig() {
 function persistConfig(c) { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); }
 
 // ─────────────────────────────────────────────
-// SETUP UI
+// SETUP
 // ─────────────────────────────────────────────
 function onProviderChange() {
   const p = PROVIDERS[document.getElementById('cfg-provider').value];
@@ -330,46 +333,20 @@ function toggleCfg(key) {
 function saveConfig() {
   const errEl = document.getElementById('setup-error');
   errEl.style.display = 'none';
-
-  const aiKey    = document.getElementById('cfg-ai-key').value.trim();
-  const provider = document.getElementById('cfg-provider').value;
-
-  if (!aiKey) {
-    errEl.textContent = '⚠ La API Key es obligatoria.';
-    errEl.style.display = 'block'; return;
+  const aiKey = document.getElementById('cfg-ai-key').value.trim();
+  if (!aiKey) { errEl.textContent = '⚠ La API Key es obligatoria.'; errEl.style.display = 'block'; return; }
+  if (cfgToggles.tg && (!document.getElementById('cfg-tg-token').value.trim() || !document.getElementById('cfg-tg-chatid').value.trim())) {
+    errEl.textContent = '⚠ Rellena Token y Chat ID de Telegram o desactívalo.'; errEl.style.display = 'block'; return;
   }
-  if (cfgToggles.tg) {
-    if (!document.getElementById('cfg-tg-token').value.trim() ||
-        !document.getElementById('cfg-tg-chatid').value.trim()) {
-      errEl.textContent = '⚠ Rellena Token y Chat ID de Telegram o desactívalo.';
-      errEl.style.display = 'block'; return;
-    }
+  if (cfgToggles.email && (!document.getElementById('cfg-ej-service').value.trim() || !document.getElementById('cfg-ej-template').value.trim() || !document.getElementById('cfg-ej-pubkey').value.trim() || !document.getElementById('cfg-ej-email').value.trim())) {
+    errEl.textContent = '⚠ Rellena todos los campos de Email o desactívalo.'; errEl.style.display = 'block'; return;
   }
-  if (cfgToggles.email) {
-    if (!document.getElementById('cfg-ej-service').value.trim() ||
-        !document.getElementById('cfg-ej-template').value.trim() ||
-        !document.getElementById('cfg-ej-pubkey').value.trim() ||
-        !document.getElementById('cfg-ej-email').value.trim()) {
-      errEl.textContent = '⚠ Rellena todos los campos de Email o desactívalo.';
-      errEl.style.display = 'block'; return;
-    }
-  }
-
   cfg = {
-    provider,
+    provider: document.getElementById('cfg-provider').value,
     aiKey,
-    tg: cfgToggles.tg ? {
-      token:  document.getElementById('cfg-tg-token').value.trim(),
-      chatId: document.getElementById('cfg-tg-chatid').value.trim(),
-    } : null,
-    email: cfgToggles.email ? {
-      serviceId:  document.getElementById('cfg-ej-service').value.trim(),
-      templateId: document.getElementById('cfg-ej-template').value.trim(),
-      publicKey:  document.getElementById('cfg-ej-pubkey').value.trim(),
-      toEmail:    document.getElementById('cfg-ej-email').value.trim(),
-    } : null,
+    tg: cfgToggles.tg ? { token: document.getElementById('cfg-tg-token').value.trim(), chatId: document.getElementById('cfg-tg-chatid').value.trim() } : null,
+    email: cfgToggles.email ? { serviceId: document.getElementById('cfg-ej-service').value.trim(), templateId: document.getElementById('cfg-ej-template').value.trim(), publicKey: document.getElementById('cfg-ej-pubkey').value.trim(), toEmail: document.getElementById('cfg-ej-email').value.trim() } : null,
   };
-
   persistConfig(cfg);
   showMonitor();
 }
@@ -379,29 +356,21 @@ function openSettings() {
   document.getElementById('cfg-provider').value = cfg.provider || 'groq';
   onProviderChange();
   document.getElementById('cfg-ai-key').value = cfg.aiKey || '';
-  ['tg', 'email'].forEach(key => {
+  ['tg','email'].forEach(key => {
     if (cfg[key]) {
       cfgToggles[key] = true;
       document.getElementById('cfg-toggle-' + key).classList.add('on');
       document.getElementById(key + '-fields').style.display = 'flex';
     }
   });
-  if (cfg.tg) {
-    document.getElementById('cfg-tg-token').value  = cfg.tg.token || '';
-    document.getElementById('cfg-tg-chatid').value = cfg.tg.chatId || '';
-  }
-  if (cfg.email) {
-    document.getElementById('cfg-ej-service').value  = cfg.email.serviceId || '';
-    document.getElementById('cfg-ej-template').value = cfg.email.templateId || '';
-    document.getElementById('cfg-ej-pubkey').value   = cfg.email.publicKey || '';
-    document.getElementById('cfg-ej-email').value    = cfg.email.toEmail || '';
-  }
-  document.getElementById('setup-screen').style.display   = 'flex';
+  if (cfg.tg) { document.getElementById('cfg-tg-token').value = cfg.tg.token || ''; document.getElementById('cfg-tg-chatid').value = cfg.tg.chatId || ''; }
+  if (cfg.email) { document.getElementById('cfg-ej-service').value = cfg.email.serviceId || ''; document.getElementById('cfg-ej-template').value = cfg.email.templateId || ''; document.getElementById('cfg-ej-pubkey').value = cfg.email.publicKey || ''; document.getElementById('cfg-ej-email').value = cfg.email.toEmail || ''; }
+  document.getElementById('setup-screen').style.display = 'flex';
   document.getElementById('monitor-screen').style.display = 'none';
 }
 
 function showMonitor() {
-  document.getElementById('setup-screen').style.display   = 'none';
+  document.getElementById('setup-screen').style.display = 'none';
   document.getElementById('monitor-screen').style.display = 'flex';
   renderChannels();
 }
@@ -410,17 +379,15 @@ function renderChannels() {
   const wrap = document.getElementById('channels');
   wrap.innerHTML = '';
   const provName = PROVIDERS[cfg.provider]?.name || cfg.provider;
-  const items = [
-    { icon:'🤖', name: provName + ' AI',  detail: 'Detección inteligente de fechas', on: !!cfg.aiKey },
-    { icon:'✈',  name:'Telegram',          detail: cfg.tg?.chatId ? 'Chat ID: ' + cfg.tg.chatId : 'No configurado', on: !!cfg.tg },
-    { icon:'✉',  name:'Email',             detail: cfg.email?.toEmail || 'No configurado', on: !!cfg.email },
-    { icon:'🔔', name:'Browser',           detail: Notification.permission === 'granted' ? 'Permiso concedido' : 'Pulsa para activar', on: Notification.permission === 'granted', clickable: Notification.permission !== 'granted' },
-  ];
-  items.forEach(item => {
+  [
+    { icon:'🤖', name: provName + ' AI', detail:'Detección inteligente de fechas', on: !!cfg.aiKey },
+    { icon:'✈',  name:'Telegram', detail: cfg.tg?.chatId ? 'Chat ID: ' + cfg.tg.chatId : 'No configurado', on: !!cfg.tg },
+    { icon:'✉',  name:'Email', detail: cfg.email?.toEmail || 'No configurado', on: !!cfg.email },
+    { icon:'🔔', name:'Browser', detail: Notification.permission === 'granted' ? 'Permiso concedido' : 'Pulsa para activar', on: Notification.permission === 'granted', clickable: Notification.permission !== 'granted' },
+  ].forEach(item => {
     const row = document.createElement('div');
     row.className = 'channel-row' + (item.clickable ? ' clickable' : '');
-    row.innerHTML = `<div><div class="channel-name">${item.icon} ${item.name}</div><div class="channel-detail">${item.detail}</div></div>
-      <span class="cbadge ${item.on?'on':'off'}">${item.on?'✓ ACTIVO':'INACTIVO'}</span>`;
+    row.innerHTML = `<div><div class="channel-name">${item.icon} ${item.name}</div><div class="channel-detail">${item.detail}</div></div><span class="cbadge ${item.on?'on':'off'}">${item.on?'✓ ACTIVO':'INACTIVO'}</span>`;
     if (item.clickable) row.onclick = requestBrowserPerm;
     wrap.appendChild(row);
   });
@@ -477,16 +444,112 @@ function scheduleNext() {
   clearInterval(countdownTimer);
   countdownTimer = setInterval(() => {
     const rem = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
-    document.getElementById('countdown-num').textContent =
-      String(Math.floor(rem/60)).padStart(2,'0') + ':' + String(rem%60).padStart(2,'0');
-    document.getElementById('progress-bar').style.width =
-      ((1 - rem / (intervalMs/1000)) * 100) + '%';
+    document.getElementById('countdown-num').textContent = String(Math.floor(rem/60)).padStart(2,'0') + ':' + String(rem%60).padStart(2,'0');
+    document.getElementById('progress-bar').style.width = ((1 - rem/(intervalMs/1000))*100) + '%';
   }, 1000);
-  mainTimer = setTimeout(async () => {
-    clearInterval(countdownTimer);
-    await runCheck();
-    scheduleNext();
-  }, intervalMs);
+  mainTimer = setTimeout(async () => { clearInterval(countdownTimer); await runCheck(); scheduleNext(); }, intervalMs);
+}
+
+// ─────────────────────────────────────────────
+// FETCH PAGE — tries multiple proxies
+// ─────────────────────────────────────────────
+async function fetchPage() {
+  const errors = [];
+
+  for (let i = 0; i < CORS_PROXIES.length; i++) {
+    const proxyUrl = CORS_PROXIES[i](URL_TO_MONITOR);
+    try {
+      addLog('info', `🌐 Proxy ${i+1}/${CORS_PROXIES.length}…`);
+      const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(10000) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      let text = '';
+
+      // allorigins returns JSON {contents: "..."}
+      if (proxyUrl.includes('allorigins')) {
+        const data = await res.json();
+        text = data.contents || '';
+      } else {
+        text = await res.text();
+      }
+
+      // Strip tags
+      text = text
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<style[\s\S]*?<\/style>/gi, '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 12000);
+
+      if (text.length < 50) throw new Error('Respuesta vacía o página bloqueada');
+
+      if (i > 0) addLog('warn', `⚠ Proxy ${i+1} usado como fallback`);
+      return text;
+
+    } catch(e) {
+      errors.push(`Proxy ${i+1}: ${e.message}`);
+    }
+  }
+
+  throw new Error('Todos los proxies fallaron.\n' + errors.join('\n'));
+}
+
+// ─────────────────────────────────────────────
+// AI ANALYSIS
+// ─────────────────────────────────────────────
+async function analyzeWithAI(pageText, prevSummary) {
+  const provider = PROVIDERS[cfg.provider];
+  const isFirst  = !prevSummary;
+
+  const systemPrompt = `Eres un asistente especializado en detectar disponibilidad de reservas en páginas web.
+Responde SIEMPRE y ÚNICAMENTE con un objeto JSON válido, sin backticks ni texto adicional.`;
+
+  const userPrompt = isFirst
+    ? `Analiza este contenido extraído de la página de reservas de Insomnia Corp y describe qué fechas o slots están disponibles.
+
+CONTENIDO:
+${pageText}
+
+JSON de respuesta:
+{"summary":"describe brevemente las fechas/slots disponibles o que no hay ninguno","hasNewReservations":false,"details":"estado inicial registrado","availableSlots":["lista de fechas o slots disponibles, o array vacío si no hay"]}`
+
+    : `Compara el estado actual de la página de reservas con el estado anterior y determina si han aparecido NUEVAS fechas o slots.
+
+ESTADO ANTERIOR: "${prevSummary}"
+
+CONTENIDO ACTUAL:
+${pageText}
+
+JSON de respuesta (hasNewReservations debe ser true SOLO si hay fechas/slots que antes NO existían):
+{"summary":"describe el estado actual","hasNewReservations":true_o_false,"details":"qué ha cambiado exactamente o Sin cambios","availableSlots":["solo las fechas o slots NUEVOS"]}`;
+
+  const res = await fetch(provider.endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...provider.headers(cfg.aiKey) },
+    body: JSON.stringify({
+      model: provider.model,
+      temperature: 0,
+      max_tokens: 500,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user',   content: userPrompt },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error?.message || `${provider.name} error ${res.status}`);
+  }
+
+  const data = await res.json();
+  const text = data.choices?.[0]?.message?.content || '';
+  if (!text.trim()) throw new Error('La IA devolvió una respuesta vacía');
+
+  const jsonMatch = text.replace(/```json|```/g,'').match(/\{[\s\S]*\}/);
+  if (!jsonMatch) throw new Error('JSON inválido: ' + text.slice(0,120));
+  return JSON.parse(jsonMatch[0]);
 }
 
 // ─────────────────────────────────────────────
@@ -495,14 +558,11 @@ function scheduleNext() {
 async function runCheck() {
   setStatus('checking');
   addLog('info', '🔍 Descargando página de reservas…');
-
   try {
-    // 1. Fetch page via CORS proxy
     const pageText = await fetchPage();
-    addLog('info', '🤖 Analizando contenido con IA…');
-
-    // 2. Analyze with AI
+    addLog('info', '🤖 Analizando con IA…');
     const result = await analyzeWithAI(pageText, previousSummary);
+
     checksCount++;
     document.getElementById('stat-checks').textContent = checksCount;
     previousSummary = result.summary;
@@ -513,9 +573,7 @@ async function runCheck() {
       document.getElementById('stat-alerts').textContent = alertsCount;
       document.getElementById('stat-alerts').style.color = 'var(--red)';
       addLog('alert', '🚨 ¡NUEVAS FECHAS DISPONIBLES!', result.details);
-      if (result.availableSlots?.length) {
-        addLog('slots', '📅 ' + result.availableSlots.join('  ·  '));
-      }
+      if (result.availableSlots?.length) addLog('slots', '📅 ' + result.availableSlots.join('  ·  '));
       await sendAlerts(result.details, result.availableSlots);
       playBeep();
     } else {
@@ -528,110 +586,17 @@ async function runCheck() {
   }
 }
 
-async function fetchPage() {
-  const res = await fetch(CORS_PROXY + encodeURIComponent(URL_TO_MONITOR));
-  if (!res.ok) throw new Error('Proxy HTTP ' + res.status);
-  const data = await res.json();
-  if (!data.contents) throw new Error('El proxy devolvió una respuesta vacía');
-
-  // Strip scripts, styles and tags — keep readable text, max 12000 chars
-  const text = data.contents
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 12000);
-
-  if (text.length < 50) throw new Error('Página vacía o bloqueada por el proxy');
-  return text;
-}
-
-async function analyzeWithAI(pageText, prevSummary) {
-  const isFirst = !prevSummary;
-  const provider = PROVIDERS[cfg.provider];
-
-  const systemPrompt = `Eres un asistente que analiza páginas web de reservas. 
-Tu única tarea es detectar si hay nuevas fechas o slots de reserva disponibles.
-Responde SIEMPRE y ÚNICAMENTE con un objeto JSON válido, sin backticks ni texto adicional.`;
-
-  const userPrompt = isFirst
-    ? `Analiza este contenido de la página de reservas de Insomnia Corp y describe qué fechas o slots están disponibles actualmente.
-
-CONTENIDO DE LA PÁGINA:
-${pageText}
-
-Responde con este JSON exacto:
-{"summary":"describe brevemente qué fechas/slots hay disponibles o si no hay ninguno","hasNewReservations":false,"details":"estado inicial registrado","availableSlots":["lista de fechas o slots si los hay, si no hay pon array vacío"]}`
-
-    : `Compara el estado actual de reservas con el estado anterior y determina si han aparecido NUEVAS fechas o slots.
-
-ESTADO ANTERIOR: "${prevSummary}"
-
-CONTENIDO ACTUAL DE LA PÁGINA:
-${pageText}
-
-Responde con este JSON exacto:
-{"summary":"describe el estado actual de reservas","hasNewReservations":true_SOLO_si_hay_fechas_nuevas_que_antes_NO_existían,"details":"qué ha cambiado exactamente, o Sin cambios si todo igual","availableSlots":["solo las fechas o slots NUEVOS que han aparecido"]}`;
-
-  // Build request body (OpenAI-compatible format — works for Groq, Gemini, OpenRouter)
-  const body = {
-    model: provider.model,
-    temperature: 0,
-    max_tokens: 500,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user',   content: userPrompt  },
-    ],
-  };
-
-  // Determine endpoint
-  const endpoint = typeof provider.endpoint === 'function'
-    ? provider.endpoint(cfg.aiKey)
-    : provider.endpoint;
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...provider.authHeader(cfg.aiKey),
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (!res.ok) {
-    const e = await res.json().catch(() => ({}));
-    throw new Error(e.error?.message || `${provider.name} API error ${res.status}`);
-  }
-
-  const data = await res.json();
-  const text = data.choices?.[0]?.message?.content || '';
-  if (!text.trim()) throw new Error('La IA devolvió una respuesta vacía');
-
-  const clean = text.replace(/```json|```/g, '').trim();
-
-  // Find the JSON object in the response
-  const jsonMatch = clean.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) throw new Error('La IA no devolvió un JSON válido: ' + clean.slice(0, 100));
-
-  return JSON.parse(jsonMatch[0]);
-}
-
 // ─────────────────────────────────────────────
 // ALERTS
 // ─────────────────────────────────────────────
 async function sendAlerts(details, slots) {
-  const slotText = slots?.length
-    ? '\n\n📅 Fechas disponibles:\n' + slots.map(s => '  • ' + s).join('\n')
-    : '';
-  const fullMsg = `🚨 ¡NUEVAS RESERVAS DISPONIBLES!\n\n${details}${slotText}\n\n🔗 ${URL_TO_MONITOR}\n⏰ ${new Date().toLocaleString('es-ES')}`;
+  const slotText = slots?.length ? '\n\n📅 Fechas disponibles:\n' + slots.map(s => '  • ' + s).join('\n') : '';
+  const fullMsg  = `🚨 ¡NUEVAS RESERVAS DISPONIBLES!\n\n${details}${slotText}\n\n🔗 ${URL_TO_MONITOR}\n⏰ ${new Date().toLocaleString('es-ES')}`;
 
   if (cfg.tg?.token && cfg.tg?.chatId) {
     try {
-      await sendTelegram(
-        cfg.tg.token, cfg.tg.chatId,
-        `🚨 <b>¡NUEVAS RESERVAS!</b>\n\n${details}${slotText.replace(/•/g,'▸')}\n\n🔗 <a href="${URL_TO_MONITOR}">Reservar ahora →</a>`
-      );
+      await sendTelegram(cfg.tg.token, cfg.tg.chatId,
+        `🚨 <b>¡NUEVAS RESERVAS!</b>\n\n${details}${slotText.replace(/•/g,'▸')}\n\n🔗 <a href="${URL_TO_MONITOR}">Reservar ahora →</a>`);
       addLog('ntfy', '✈ Telegram enviado');
     } catch(e) { addLog('error', '✈ Telegram: ' + e.message); }
   }
@@ -644,9 +609,7 @@ async function sendAlerts(details, slots) {
   }
 
   if (Notification.permission === 'granted') {
-    new Notification('🚨 ¡Reservas Insomnia Corp!', {
-      body: (slots?.length ? slots.slice(0,3).join(', ') + '\n' : '') + details
-    });
+    new Notification('🚨 ¡Reservas Insomnia Corp!', { body: (slots?.length ? slots.slice(0,3).join(', ') + '\n' : '') + details });
   }
 }
 
@@ -656,25 +619,16 @@ async function sendTelegram(token, chatId, text) {
     headers: {'Content-Type':'application/json'},
     body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: false })
   });
-  if (!res.ok) { const e = await res.json(); throw new Error(e.description || 'Error desconocido'); }
+  if (!res.ok) { const e = await res.json(); throw new Error(e.description || 'Error'); }
 }
 
 async function sendEmailJS(ecfg, msg) {
   const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      service_id: ecfg.serviceId, template_id: ecfg.templateId, user_id: ecfg.publicKey,
-      template_params: {
-        to_email: ecfg.toEmail,
-        subject:  '🚨 ¡Nuevas reservas disponibles – Insomnia Corp!',
-        message:  msg,
-        url:      URL_TO_MONITOR,
-        time:     new Date().toLocaleString('es-ES'),
-      }
-    })
+    body: JSON.stringify({ service_id: ecfg.serviceId, template_id: ecfg.templateId, user_id: ecfg.publicKey, template_params: { to_email: ecfg.toEmail, subject: '🚨 ¡Nuevas reservas – Insomnia Corp!', message: msg, url: URL_TO_MONITOR, time: new Date().toLocaleString('es-ES') } })
   });
-  if (!res.ok) throw new Error('EmailJS error ' + res.status);
+  if (!res.ok) throw new Error('EmailJS ' + res.status);
 }
 
 async function requestBrowserPerm() {
@@ -684,7 +638,7 @@ async function requestBrowserPerm() {
 }
 
 // ─────────────────────────────────────────────
-// UI HELPERS
+// UI
 // ─────────────────────────────────────────────
 function setStatus(s) {
   const colors = {idle:'#4a4a6a',checking:'#f0c040',alert:'#ff4455',ok:'#44dd88'};
@@ -705,8 +659,7 @@ function addLog(type, msg, details) {
   const time = new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const div = document.createElement('div');
   div.className = 'log-entry ' + type;
-  div.innerHTML = `<span class="lt">${time}</span><span class="lm">${msg}</span>` +
-    (details ? `<div class="ld">${details}</div>` : '');
+  div.innerHTML = `<span class="lt">${time}</span><span class="lm">${msg}</span>` + (details ? `<div class="ld">${details.replace(/\n/g,'<br>')}</div>` : '');
   list.insertBefore(div, list.firstChild);
   if (list.children.length > 60) list.removeChild(list.lastChild);
 }
@@ -725,19 +678,14 @@ function playBeep() {
   } catch(e) {}
 }
 
-function fmtInterval(ms) {
-  return ms < 60000 ? (ms/1000)+'s' : (ms/60000)+' min';
-}
+function fmtInterval(ms) { return ms < 60000 ? (ms/1000)+'s' : (ms/60000)+' min'; }
 
 // ─────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────
 cfg = loadConfig();
-if (cfg.aiKey) {
-  showMonitor();
-} else {
-  document.getElementById('setup-screen').style.display = 'flex';
-}
+if (cfg.aiKey) showMonitor();
+else document.getElementById('setup-screen').style.display = 'flex';
 </script>
 </body>
 </html>
