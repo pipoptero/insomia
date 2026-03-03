@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Monitor Reservas · Insomnia Corp</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;600;800&display=swap');
+
+:root {
+  --bg: #080810; --bg2: #0c0c1a; --bg3: #111125;
+  --border: #1a1a30; --border2: #221a44;
+  --purple: #6644aa; --purple-light: #cc99ff; --purple-dim: #2a1a4a;
+  --text: #c8c8e8; --muted: #554477;
+  --green: #44dd88; --red: #ff4455; --yellow: #f0c040;
+  --blue: #44aaff; --gold: #ffdd44;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Share Tech Mono', monospace; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── SETUP SCREEN ── */
+#setup-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 30% 40%, #1a0a2e 0%, #080810 60%);
+}
+#setup-card {
+  width: 480px; max-width: 95vw;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 20px 60px #00000088, 0 0 0 1px #6644aa22;
+}
+#setup-header {
+  padding: 28px 28px 20px;
+  background: linear-gradient(135deg, #0f0f1e, #1a0a2e);
+  border-bottom: 1px solid var(--border2);
+}
+.setup-title { font-family: 'Exo 2', sans-serif; font-size: 20px; font-weight: 800; color: var(--purple-light); letter-spacing: 2px; }
+.setup-sub { font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-bottom: 6px; }
+.setup-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
+
+.security-note {
+  background: #0a1a10; border: 1px solid #44dd8822;
+  border-left: 3px solid var(--green);
+  border-radius: 6px; padding: 12px 14px;
+  font-size: 11px; color: #44dd8899; line-height: 1.7;
+}
+.security-note strong { color: var(--green); }
+
+.setup-section-title {
+  font-size: 9px; letter-spacing: 3px; color: var(--muted);
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.setup-fields { display: flex; flex-direction: column; gap: 10px; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 10px; letter-spacing: 3px; color: var(--muted); }
+.field input {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 9px 12px;
+  color: var(--text); font-size: 12px;
+  font-family: 'Share Tech Mono', monospace;
+  outline: none; width: 100%; transition: border-color 0.2s;
+}
+.field input:focus { border-color: var(--purple); }
+.field input::placeholder { color: #332255; }
+.field .hint { font-size: 10px; color: #443366; line-height: 1.5; }
+.field .hint a { color: var(--purple); text-decoration: none; }
+
+.toggle-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.toggle-track {
+  width: 32px; height: 18px; border-radius: 9px;
+  background: var(--border); border: 1px solid #2a2a44;
+  position: relative; transition: all 0.2s; flex-shrink: 0;
+}
+.toggle-track.on { background: var(--purple); border-color: #8855cc; }
+.toggle-knob {
+  position: absolute; top: 2px; left: 2px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--muted); transition: all 0.2s;
+}
+.toggle-track.on .toggle-knob { left: 14px; background: #fff; }
+.toggle-label { font-size: 12px; color: var(--muted); transition: color 0.2s; }
+.toggle-track.on ~ .toggle-label { color: var(--purple-light); }
+
+#setup-save-btn {
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, #3322aa, #6644cc);
+  border: none; border-radius: 8px;
+  color: #fff; font-size: 13px;
+  font-family: 'Exo 2', sans-serif; font-weight: 800;
+  letter-spacing: 3px; cursor: pointer;
+  box-shadow: 0 6px 20px #3322aa55;
+  transition: opacity 0.2s;
+}
+#setup-save-btn:hover { opacity: 0.9; }
+#setup-error { font-size: 11px; color: var(--red); text-align: center; display: none; }
+
+/* ── MONITOR SCREEN ── */
+#monitor-screen { display: none; flex-direction: column; flex: 1; }
+
+#header {
+  background: linear-gradient(135deg, #0f0f1e, #1a0a2e);
+  border-bottom: 1px solid #2a1a4a;
+  padding: 16px 24px; display: flex; align-items: center; gap: 14px;
+}
+#status-dot {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--muted); box-shadow: 0 0 0 var(--muted);
+  transition: all 0.3s; flex-shrink: 0;
+}
+#status-dot.running { animation: pulse 1.5s infinite; }
+#status-label {
+  font-family: 'Exo 2', sans-serif; font-size: 17px;
+  font-weight: 800; letter-spacing: 2px;
+  color: var(--muted); transition: color 0.3s;
+}
+.header-sub { font-size: 9px; letter-spacing: 4px; color: var(--purple); }
+#header-stats { margin-left: auto; text-align: right; font-size: 11px; color: var(--muted); line-height: 1.7; }
+#header-stats b { color: #9988cc; }
+#settings-link {
+  margin-left: 16px;
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--muted); padding: 6px 12px; border-radius: 4px;
+  font-size: 10px; font-family: inherit; cursor: pointer;
+  letter-spacing: 1px; transition: all 0.2s;
+}
+#settings-link:hover { border-color: var(--purple); color: var(--purple-light); }
+
+#main { display: flex; flex: 1; overflow: hidden; }
+
+/* LEFT */
+#left {
+  width: 280px; background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden; flex-shrink: 0;
+}
+.panel-section { padding: 16px; border-bottom: 1px solid var(--border); }
+.section-label { font-size: 9px; letter-spacing: 3px; color: var(--muted); margin-bottom: 10px; }
+#interval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 14px; }
+.interval-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); padding: 7px; border-radius: 4px;
+  cursor: pointer; font-family: inherit; font-size: 12px;
+  transition: all 0.2s;
+}
+.interval-btn.active { background: var(--purple-dim); border-color: var(--purple); color: var(--purple-light); }
+.interval-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+#countdown-wrap { display: none; margin-bottom: 14px; }
+#countdown-num { font-size: 24px; color: var(--purple); font-family: 'Exo 2', sans-serif; font-weight: 800; letter-spacing: 2px; text-align: center; }
+#progress-track { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; }
+#progress-bar { height: 100%; background: var(--purple); border-radius: 2px; width: 0%; transition: width 1s linear; }
+
+#main-btn {
+  width: 100%; padding: 10px; border: none; border-radius: 6px;
+  color: #fff; font-size: 12px;
+  font-family: 'Exo 2', sans-serif; font-weight: 800;
+  letter-spacing: 3px; cursor: pointer;
+  background: linear-gradient(135deg, #3322aa, #6644cc);
+  box-shadow: 0 4px 16px #3322aa55; transition: all 0.2s;
+}
+#main-btn.stop { background: linear-gradient(135deg, #660022, #aa1133); box-shadow: 0 4px 16px #aa113355; }
+
+/* Channels panel */
+#channels { padding: 14px 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.channel-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; background: var(--bg3);
+  border: 1px solid var(--border2); border-radius: 6px;
+}
+.channel-info { display: flex; flex-direction: column; gap: 3px; }
+.channel-name { font-size: 12px; color: var(--purple-light); }
+.channel-detail { font-size: 10px; color: var(--muted); }
+.channel-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+.channel-badge.on { background: #0a2a1a; border: 1px solid #44dd8855; color: var(--green); }
+.channel-badge.off { background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+
+/* RIGHT LOG */
+#right { flex: 1; padding: 20px 22px; display: flex; flex-direction: column; overflow: hidden; }
+#log-label { font-size: 9px; letter-spacing: 4px; color: var(--muted); margin-bottom: 12px; }
+#log-empty { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: #2a1a4a; font-size: 12px; letter-spacing: 2px; text-align: center; }
+#log-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+
+.log-entry {
+  padding: 8px 12px; background: #0c0c18;
+  border: 1px solid transparent; border-left-width: 3px;
+  border-radius: 4px; font-size: 12px; line-height: 1.5;
+  animation: fadeIn 0.25s ease;
+}
+.log-entry .lt { color: #334455; font-size: 10px; margin-right: 10px; }
+.log-entry .ld { color: #8888aa; font-size: 11px; margin-top: 3px; }
+.log-entry.info { border-left-color: var(--purple); }          .log-entry.info .lm  { color: var(--purple); }
+.log-entry.ok   { border-left-color: var(--green); background: #081a10; } .log-entry.ok .lm   { color: var(--green); }
+.log-entry.alert{ border-left-color: var(--red); background: #1a0808; animation: alertPulse 2s ease-out, fadeIn 0.25s ease; } .log-entry.alert .lm{ color: var(--red); }
+.log-entry.error{ border-left-color: #ffaa44; } .log-entry.error .lm { color: #ffaa44; }
+.log-entry.sys  { border-left-color: #334455; } .log-entry.sys .lm  { color: #445566; }
+.log-entry.slots{ border-left-color: var(--blue); background: #08101a; } .log-entry.slots .lm{ color: var(--blue); }
+.log-entry.ntfy { border-left-color: var(--gold); background: #1a1500; } .log-entry.ntfy .lm { color: var(--gold); }
+
+#alert-overlay { display: none; position: fixed; inset: 0; pointer-events: none; border: 4px solid var(--red); box-shadow: inset 0 0 80px #ff445522; animation: borderPulse 0.8s infinite; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--purple-dim); border-radius: 2px; }
+
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+@keyframes alertPulse { 0%{background:#3a0808} 100%{background:#1a0808} }
+@keyframes borderPulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     SETUP SCREEN
+══════════════════════════════════════════════════════ -->
+<div id="setup-screen">
+  <div id="setup-card">
+    <div id="setup-header">
+      <div class="setup-sub">INSOMNIA CORP · MONITOR DE RESERVAS</div>
+      <div class="setup-title">Configuración</div>
+    </div>
+    <div class="setup-body">
+
+      <div class="security-note">
+        🔒 <strong>Tus claves son privadas.</strong><br>
+        Se guardan únicamente en el <code>localStorage</code> de <strong>tu navegador</strong>. Nunca se envían a ningún servidor externo, solo directamente a Anthropic, Telegram o EmailJS cuando el monitor está activo.
+      </div>
+
+      <!-- Anthropic -->
+      <div>
+        <div class="setup-section-title">ANTHROPIC API KEY  <span style="color:#443366">(obligatorio)</span></div>
+        <div class="setup-fields" style="margin-top:10px">
+          <div class="field">
+            <label>API KEY</label>
+            <input type="password" id="cfg-anthro-key" placeholder="sk-ant-api03-..." />
+            <div class="hint">Obtén tu clave en <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telegram -->
+      <div>
+        <div class="setup-section-title">TELEGRAM  <span style="color:#443366">(opcional)</span></div>
+        <div class="setup-fields" style="margin-top:10px">
+          <div class="toggle-row" onclick="toggleCfg('tg')">
+            <div class="toggle-track" id="cfg-toggle-tg"><div class="toggle-knob"></div></div>
+            <span class="toggle-label">Activar avisos por Telegram</span>
+          </div>
+          <div id="tg-fields" style="display:none; flex-direction:column; gap:10px">
+            <div class="field">
+              <label>BOT TOKEN</label>
+              <input type="password" id="cfg-tg-token" placeholder="123456:ABC-DEF..." />
+              <div class="hint">Créalo con <strong>@BotFather</strong> en Telegram → /newbot</div>
+            </div>
+            <div class="field">
+              <label>CHAT ID</label>
+              <input id="cfg-tg-chatid" placeholder="-100123456789" />
+              <div class="hint">Consíguelo con <strong>@userinfobot</strong> o <strong>@myidbot</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div>
+        <div class="setup-section-title">EMAIL  <span style="color:#443366">(opcional · vía EmailJS)</span></div>
+        <div class="setup-fields" style="margin-top:10px">
+          <div class="toggle-row" onclick="toggleCfg('email')">
+            <div class="toggle-track" id="cfg-toggle-email"><div class="toggle-knob"></div></div>
+            <span class="toggle-label">Activar avisos por email</span>
+          </div>
+          <div id="email-fields" style="display:none; flex-direction:column; gap:10px">
+            <div class="field">
+              <label>SERVICE ID</label>
+              <input id="cfg-ej-service" placeholder="service_xxxxxx" />
+            </div>
+            <div class="field">
+              <label>TEMPLATE ID</label>
+              <input id="cfg-ej-template" placeholder="template_xxxxxx" />
+            </div>
+            <div class="field">
+              <label>PUBLIC KEY</label>
+              <input type="password" id="cfg-ej-pubkey" placeholder="tu_public_key" />
+              <div class="hint">Cuenta gratuita en <a href="https://emailjs.com" target="_blank">emailjs.com</a> (200 emails/mes)</div>
+            </div>
+            <div class="field">
+              <label>ENVIAR A</label>
+              <input type="email" id="cfg-ej-email" placeholder="tu@email.com" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="setup-error">⚠ Introduce al menos la API Key de Anthropic</div>
+      <button id="setup-save-btn" onclick="saveConfig()">GUARDAR Y CONTINUAR →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     MONITOR SCREEN
+══════════════════════════════════════════════════════ -->
+<div id="monitor-screen">
+
+  <div id="header">
+    <div id="status-dot"></div>
+    <div>
+      <div class="header-sub">INSOMNIA CORP · MONITOR DE RESERVAS</div>
+      <div id="status-label">EN ESPERA</div>
+    </div>
+    <div id="header-stats">Checks: <b id="stat-checks">0</b><br>Alertas: <b id="stat-alerts">0</b></div>
+    <button id="settings-link" onclick="openSettings()">⚙ Ajustes</button>
+  </div>
+
+  <div id="main">
+    <div id="left">
+
+      <div class="panel-section">
+        <div class="section-label">INTERVALO DE COMPROBACIÓN</div>
+        <div id="interval-grid">
+          <button class="interval-btn" data-ms="60000">1 min</button>
+          <button class="interval-btn active" data-ms="300000">5 min</button>
+          <button class="interval-btn" data-ms="900000">15 min</button>
+          <button class="interval-btn" data-ms="1800000">30 min</button>
+        </div>
+        <div id="countdown-wrap">
+          <div class="section-label">PRÓX. COMPROBACIÓN</div>
+          <div id="countdown-num">05:00</div>
+          <div id="progress-track"><div id="progress-bar"></div></div>
+        </div>
+        <button id="main-btn" onclick="toggleMonitor()">▶ INICIAR</button>
+      </div>
+
+      <div class="panel-section" style="border-bottom:none">
+        <div class="section-label">CANALES DE AVISO</div>
+      </div>
+      <div id="channels"></div>
+
+    </div>
+
+    <div id="right">
+      <div id="log-label">REGISTRO DE ACTIVIDAD</div>
+      <div id="log-empty">
+        <div>ESPERANDO INICIO</div>
+        <div style="font-size:10px">Pulsa INICIAR para comenzar la monitorización</div>
+      </div>
+      <div id="log-list" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<div id="alert-overlay"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// CONFIG & STORAGE
+// ─────────────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'insomnia_monitor_cfg';
+const URL_TO_MONITOR = 'https://www.insomniacorp.com/reserves';
+
+let cfg = {};
+let cfgToggles = { tg: false, email: false };
+
+function loadConfig() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+
+function persistConfig(c) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SETUP SCREEN
+// ─────────────────────────────────────────────────────────────────────────────
+function toggleCfg(key) {
+  cfgToggles[key] = !cfgToggles[key];
+  document.getElementById('cfg-toggle-' + key).classList.toggle('on', cfgToggles[key]);
+  const fields = document.getElementById(key + '-fields');
+  if (fields) fields.style.display = cfgToggles[key] ? 'flex' : 'none';
+}
+
+function saveConfig() {
+  const key = document.getElementById('cfg-anthro-key').value.trim();
+  if (!key) { document.getElementById('setup-error').style.display = 'block'; return; }
+  document.getElementById('setup-error').style.display = 'none';
+
+  cfg = {
+    anthropicKey: key,
+    tg: cfgToggles.tg ? {
+      token: document.getElementById('cfg-tg-token').value.trim(),
+      chatId: document.getElementById('cfg-tg-chatid').value.trim(),
+    } : null,
+    email: cfgToggles.email ? {
+      serviceId:  document.getElementById('cfg-ej-service').value.trim(),
+      templateId: document.getElementById('cfg-ej-template').value.trim(),
+      publicKey:  document.getElementById('cfg-ej-pubkey').value.trim(),
+      toEmail:    document.getElementById('cfg-ej-email').value.trim(),
+    } : null,
+  };
+  persistConfig(cfg);
+  showMonitor();
+}
+
+function openSettings() {
+  stopMonitor();
+  // pre-fill form
+  document.getElementById('cfg-anthro-key').value = cfg.anthropicKey || '';
+  if (cfg.tg) {
+    cfgToggles.tg = true;
+    document.getElementById('cfg-toggle-tg').classList.add('on');
+    document.getElementById('tg-fields').style.display = 'flex';
+    document.getElementById('cfg-tg-token').value  = cfg.tg.token || '';
+    document.getElementById('cfg-tg-chatid').value = cfg.tg.chatId || '';
+  }
+  if (cfg.email) {
+    cfgToggles.email = true;
+    document.getElementById('cfg-toggle-email').classList.add('on');
+    document.getElementById('email-fields').style.display = 'flex';
+    document.getElementById('cfg-ej-service').value  = cfg.email.serviceId || '';
+    document.getElementById('cfg-ej-template').value = cfg.email.templateId || '';
+    document.getElementById('cfg-ej-pubkey').value   = cfg.email.publicKey || '';
+    document.getElementById('cfg-ej-email').value    = cfg.email.toEmail || '';
+  }
+  document.getElementById('setup-screen').style.display  = 'flex';
+  document.getElementById('monitor-screen').style.display = 'none';
+}
+
+function showMonitor() {
+  document.getElementById('setup-screen').style.display   = 'none';
+  document.getElementById('monitor-screen').style.display = 'flex';
+  renderChannels();
+}
+
+function renderChannels() {
+  const wrap = document.getElementById('channels');
+  wrap.innerHTML = '';
+  const items = [
+    { icon: '✈', name: 'Telegram', detail: cfg.tg?.chatId ? 'Chat ID: ' + cfg.tg.chatId : 'No configurado', on: !!cfg.tg },
+    { icon: '✉', name: 'Email',    detail: cfg.email?.toEmail || 'No configurado', on: !!cfg.email },
+    { icon: '🔔', name: 'Browser', detail: Notification.permission === 'granted' ? 'Permiso concedido' : 'Solicitar permiso', on: Notification.permission === 'granted' },
+  ];
+  items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'channel-row';
+    row.innerHTML = `<div class="channel-info">
+      <div class="channel-name">${item.icon} ${item.name}</div>
+      <div class="channel-detail">${item.detail}</div>
+    </div>
+    <span class="channel-badge ${item.on ? 'on' : 'off'}">${item.on ? '✓ ACTIVO' : 'INACTIVO'}</span>`;
+    if (!item.on && item.name === 'Browser') {
+      row.style.cursor = 'pointer';
+      row.onclick = requestBrowserPerm;
+    }
+    wrap.appendChild(row);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MONITOR LOGIC
+// ─────────────────────────────────────────────────────────────────────────────
+let isRunning = false, intervalMs = 300000;
+let checksCount = 0, alertsCount = 0;
+let previousSummary = null;
+let mainTimer = null, countdownTimer = null;
+
+document.querySelectorAll('.interval-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (isRunning) return;
+    document.querySelectorAll('.interval-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    intervalMs = parseInt(btn.dataset.ms);
+  });
+});
+
+async function toggleMonitor() {
+  if (!isRunning) await startMonitor(); else stopMonitor();
+}
+
+async function startMonitor() {
+  isRunning = true;
+  const btn = document.getElementById('main-btn');
+  btn.textContent = '⏹ DETENER'; btn.classList.add('stop');
+  document.querySelectorAll('.interval-btn').forEach(b => b.disabled = true);
+  setStatus('checking');
+  addLog('sys', `▶ Monitor iniciado · ${fmtInterval(intervalMs)}`);
+  await runCheck();
+  scheduleNext();
+}
+
+function stopMonitor() {
+  if (!isRunning) return;
+  isRunning = false;
+  clearTimeout(mainTimer); clearInterval(countdownTimer);
+  const btn = document.getElementById('main-btn');
+  btn.textContent = '▶ INICIAR'; btn.classList.remove('stop');
+  document.querySelectorAll('.interval-btn').forEach(b => b.disabled = false);
+  document.getElementById('countdown-wrap').style.display = 'none';
+  setStatus('idle');
+  addLog('sys', '⏹ Monitor detenido');
+}
+
+function scheduleNext() {
+  if (!isRunning) return;
+  const nextAt = Date.now() + intervalMs;
+  document.getElementById('countdown-wrap').style.display = 'block';
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    const rem = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
+    document.getElementById('countdown-num').textContent =
+      String(Math.floor(rem/60)).padStart(2,'0') + ':' + String(rem%60).padStart(2,'0');
+    document.getElementById('progress-bar').style.width = ((1 - rem/(intervalMs/1000))*100) + '%';
+  }, 1000);
+  mainTimer = setTimeout(async () => {
+    clearInterval(countdownTimer);
+    await runCheck();
+    scheduleNext();
+  }, intervalMs);
+}
+
+async function runCheck() {
+  setStatus('checking');
+  addLog('info', '🔍 Comprobando reservas…');
+  try {
+    const result = await checkReservations(previousSummary);
+    checksCount++;
+    document.getElementById('stat-checks').textContent = checksCount;
+    previousSummary = result.summary;
+
+    if (result.hasNewReservations) {
+      setStatus('alert');
+      alertsCount++;
+      document.getElementById('stat-alerts').textContent = alertsCount;
+      document.getElementById('stat-alerts').style.color = 'var(--red)';
+      addLog('alert', '🚨 ¡NUEVAS RESERVAS DISPONIBLES!', result.details);
+      if (result.availableSlots?.length) addLog('slots', '📋 ' + result.availableSlots.join(' · '));
+      await sendAlerts(result.details, result.availableSlots);
+      playBeep();
+    } else {
+      setStatus('ok');
+      addLog('ok', '✓ Sin cambios — ' + result.summary);
+    }
+  } catch(err) {
+    setStatus('ok');
+    addLog('error', '⚠ Error: ' + err.message);
+  }
+}
+
+async function checkReservations(prev) {
+  const prompt = prev
+    ? `Visita esta URL: ${URL_TO_MONITOR}\n\nEstado anterior de reservas: "${prev}"\n\nResponde SOLO en JSON sin backticks:\n{"summary":"...","hasNewReservations":true/false,"details":"...","availableSlots":[]}`
+    : `Visita esta URL: ${URL_TO_MONITOR}\n\nAnaliza el estado actual de las reservas y responde SOLO en JSON sin backticks:\n{"summary":"...","hasNewReservations":false,"details":"estado inicial","availableSlots":[]}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': cfg.anthropicKey,
+      'anthropic-version': '2023-06-01',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error?.message || `API ${res.status}`);
+  }
+  const data = await res.json();
+  const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  return JSON.parse(text.replace(/```json|```/g, '').trim());
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ALERTS
+// ─────────────────────────────────────────────────────────────────────────────
+async function sendAlerts(details, slots) {
+  const slotText = slots?.length ? '\n\n📋 Slots: ' + slots.join(', ') : '';
+
+  if (cfg.tg?.token && cfg.tg?.chatId) {
+    try {
+      await sendTelegram(cfg.tg.token, cfg.tg.chatId,
+        `🚨 <b>¡NUEVAS RESERVAS!</b>\n\n${details}${slotText}\n\n🔗 ${URL_TO_MONITOR}`);
+      addLog('ntfy', '✈ Telegram enviado correctamente');
+    } catch(e) { addLog('error', '✈ Telegram error: ' + e.message); }
+  }
+
+  if (cfg.email?.serviceId) {
+    try {
+      await sendEmailJS(cfg.email, details + slotText);
+      addLog('ntfy', '✉ Email enviado a ' + cfg.email.toEmail);
+    } catch(e) { addLog('error', '✉ Email error: ' + e.message); }
+  }
+
+  if (Notification.permission === 'granted') {
+    new Notification('🚨 ¡Reservas disponibles!', { body: details });
+  }
+}
+
+async function sendTelegram(token, chatId, text) {
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' })
+  });
+  if (!res.ok) { const e = await res.json(); throw new Error(e.description || 'Error'); }
+}
+
+async function sendEmailJS(ecfg, msg) {
+  const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id: ecfg.serviceId, template_id: ecfg.templateId, user_id: ecfg.publicKey,
+      template_params: {
+        to_email: ecfg.toEmail,
+        subject: '🚨 ¡Nuevas reservas en Insomnia Corp!',
+        message: msg, url: URL_TO_MONITOR,
+        time: new Date().toLocaleString('es-ES')
+      }
+    })
+  });
+  if (!res.ok) throw new Error('EmailJS ' + res.status);
+}
+
+async function requestBrowserPerm() {
+  if (!('Notification' in window)) return;
+  await Notification.requestPermission();
+  renderChannels();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UI HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+function setStatus(s) {
+  const colors = { idle:'#4a4a6a', checking:'#f0c040', alert:'#ff4455', ok:'#44dd88' };
+  const labels = { idle:'EN ESPERA', checking:'COMPROBANDO…', alert:'¡ALERTA!', ok:'SIN CAMBIOS' };
+  const c = colors[s];
+  const dot = document.getElementById('status-dot');
+  dot.style.background = c; dot.style.boxShadow = `0 0 14px ${c}`;
+  dot.classList.toggle('running', isRunning);
+  const lbl = document.getElementById('status-label');
+  lbl.style.color = c; lbl.textContent = labels[s];
+  document.getElementById('alert-overlay').style.display = s === 'alert' ? 'block' : 'none';
+}
+
+function addLog(type, message, details) {
+  document.getElementById('log-empty').style.display = 'none';
+  const list = document.getElementById('log-list');
+  list.style.display = 'flex';
+  const time = new Date().toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  const div = document.createElement('div');
+  div.className = 'log-entry ' + type;
+  div.innerHTML = `<span class="lt">${time}</span><span class="lm">${message}</span>` +
+    (details ? `<div class="ld">${details}</div>` : '');
+  list.insertBefore(div, list.firstChild);
+  if (list.children.length > 60) list.removeChild(list.lastChild);
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < 3; i++) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.3, ctx.currentTime + i*0.4);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.4 + 0.3);
+      o.start(ctx.currentTime + i*0.4); o.stop(ctx.currentTime + i*0.4 + 0.3);
+    }
+  } catch(e) {}
+}
+
+function fmtInterval(ms) {
+  return ms < 60000 ? (ms/1000)+'s' : (ms/60000)+' min';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────────
+cfg = loadConfig();
+if (cfg.anthropicKey) {
+  showMonitor();
+} else {
+  document.getElementById('setup-screen').style.display = 'flex';
+}
+</script>
+</body>
+</html>
