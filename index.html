@@ -12,31 +12,35 @@
   --border:#1a1a30; --border2:#221a44;
   --purple:#6644aa; --purple-light:#cc99ff; --purple-dim:#2a1a4a;
   --text:#c8c8e8; --muted:#554477;
-  --green:#44dd88; --red:#ff4455; --yellow:#f0c040;
+  --green:#44dd88; --red:#ff4455;
   --blue:#44aaff; --gold:#ffdd44;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;display:flex;flex-direction:column;}
 
 /* ── SETUP ── */
-#setup-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 30% 40%,#1a0a2e 0%,#080810 60%);}
-#setup-card{width:460px;max-width:95vw;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #00000088,0 0 0 1px #6644aa22;}
-#setup-header{padding:24px 26px 18px;background:linear-gradient(135deg,#0f0f1e,#1a0a2e);border-bottom:1px solid var(--border2);}
-.setup-title{font-family:'Exo 2',sans-serif;font-size:20px;font-weight:800;color:var(--purple-light);letter-spacing:2px;}
+#setup-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 30% 40%,#1a0a2e 0%,#080810 60%);padding:20px;}
+#setup-card{width:500px;max-width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #00000099,0 0 0 1px #6644aa22;}
+#setup-header{padding:24px 28px 18px;background:linear-gradient(135deg,#0f0f1e,#1a0a2e);border-bottom:1px solid var(--border2);}
+.setup-title{font-family:'Exo 2',sans-serif;font-size:22px;font-weight:800;color:var(--purple-light);letter-spacing:2px;}
 .setup-sub{font-size:9px;letter-spacing:4px;color:var(--muted);margin-bottom:6px;}
-.setup-body{padding:22px 26px;display:flex;flex-direction:column;gap:18px;}
+.setup-body{padding:24px 28px;display:flex;flex-direction:column;gap:20px;max-height:82vh;overflow-y:auto;}
 
-.info-note{background:#0a1218;border:1px solid #44aaff22;border-left:3px solid var(--blue);border-radius:6px;padding:12px 14px;font-size:11px;color:#44aaffaa;line-height:1.7;}
-.info-note strong{color:var(--blue);}
+.note{border-radius:6px;padding:12px 14px;font-size:11px;line-height:1.7;}
+.note.green{background:#0a1a10;border:1px solid #44dd8822;border-left:3px solid var(--green);color:#44dd8899;}
+.note.green strong{color:var(--green);}
+.note.blue{background:#0a1218;border:1px solid #44aaff22;border-left:3px solid var(--blue);color:#44aaffaa;}
+.note.blue strong{color:var(--blue);}
 
-.setup-section-title{font-size:9px;letter-spacing:3px;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--border);}
-.setup-fields{display:flex;flex-direction:column;gap:10px;}
+.section-divider{font-size:9px;letter-spacing:3px;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--border);}
+.section-fields{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
 
 .field{display:flex;flex-direction:column;gap:5px;}
 .field label{font-size:10px;letter-spacing:3px;color:var(--muted);}
-.field input{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:9px 12px;color:var(--text);font-size:12px;font-family:'Share Tech Mono',monospace;outline:none;width:100%;transition:border-color 0.2s;}
-.field input:focus{border-color:var(--purple);}
+.field input, .field select{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:9px 12px;color:var(--text);font-size:12px;font-family:'Share Tech Mono',monospace;outline:none;width:100%;transition:border-color 0.2s;}
+.field input:focus, .field select:focus{border-color:var(--purple);}
 .field input::placeholder{color:#332255;}
+.field select option{background:var(--bg3);}
 .field .hint{font-size:10px;color:#443366;line-height:1.5;}
 .field .hint a{color:var(--purple);text-decoration:none;}
 
@@ -50,12 +54,12 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 
 .save-btn{width:100%;padding:13px;background:linear-gradient(135deg,#3322aa,#6644cc);border:none;border-radius:8px;color:#fff;font-size:13px;font-family:'Exo 2',sans-serif;font-weight:800;letter-spacing:3px;cursor:pointer;box-shadow:0 6px 20px #3322aa55;transition:opacity 0.2s;}
 .save-btn:hover{opacity:0.9;}
-#setup-error{font-size:11px;color:var(--red);text-align:center;display:none;}
+#setup-error{font-size:11px;color:var(--red);padding:8px 12px;background:#1a0808;border:1px solid #ff445533;border-radius:4px;display:none;}
 
 /* ── MONITOR ── */
 #monitor-screen{display:none;flex-direction:column;flex:1;}
 #header{background:linear-gradient(135deg,#0f0f1e,#1a0a2e);border-bottom:1px solid #2a1a4a;padding:16px 24px;display:flex;align-items:center;gap:14px;}
-#status-dot{width:13px;height:13px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 var(--muted);transition:all 0.3s;flex-shrink:0;}
+#status-dot{width:13px;height:13px;border-radius:50%;background:var(--muted);transition:all 0.3s;flex-shrink:0;}
 #status-dot.running{animation:pulse 1.5s infinite;}
 #status-label{font-family:'Exo 2',sans-serif;font-size:17px;font-weight:800;letter-spacing:2px;color:var(--muted);transition:color 0.3s;}
 .header-sub{font-size:9px;letter-spacing:4px;color:var(--purple);}
@@ -66,8 +70,6 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 #settings-btn:hover{border-color:var(--purple);color:var(--purple-light);}
 
 #main{display:flex;flex:1;overflow:hidden;}
-
-/* LEFT */
 #left{width:280px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
 .panel-section{padding:16px;border-bottom:1px solid var(--border);}
 .section-label{font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;}
@@ -75,24 +77,23 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 .interval-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:12px;transition:all 0.2s;}
 .interval-btn.active{background:var(--purple-dim);border-color:var(--purple);color:var(--purple-light);}
 .interval-btn:disabled{cursor:not-allowed;opacity:0.5;}
-
 #countdown-wrap{display:none;margin-bottom:14px;}
 #countdown-num{font-size:24px;color:var(--purple);font-family:'Exo 2',sans-serif;font-weight:800;letter-spacing:2px;text-align:center;}
 #progress-track{height:3px;background:var(--border);border-radius:2px;margin-top:8px;}
 #progress-bar{height:100%;background:var(--purple);border-radius:2px;width:0%;transition:width 1s linear;}
-
 #main-btn{width:100%;padding:10px;border:none;border-radius:6px;color:#fff;font-size:12px;font-family:'Exo 2',sans-serif;font-weight:800;letter-spacing:3px;cursor:pointer;background:linear-gradient(135deg,#3322aa,#6644cc);box-shadow:0 4px 16px #3322aa55;transition:all 0.2s;}
 #main-btn.stop{background:linear-gradient(135deg,#660022,#aa1133);box-shadow:0 4px 16px #aa113355;}
 
 #channels{padding:14px 16px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
-.channel-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;}
+.channel-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;transition:border-color 0.2s;}
+.channel-row.clickable{cursor:pointer;}
+.channel-row.clickable:hover{border-color:var(--purple);}
 .channel-name{font-size:12px;color:var(--purple-light);}
 .channel-detail{font-size:10px;color:var(--muted);margin-top:2px;}
-.cbadge{font-size:10px;padding:2px 8px;border-radius:10px;}
+.cbadge{font-size:10px;padding:2px 8px;border-radius:10px;white-space:nowrap;}
 .cbadge.on{background:#0a2a1a;border:1px solid #44dd8855;color:var(--green);}
 .cbadge.off{background:var(--bg);border:1px solid var(--border);color:var(--muted);}
 
-/* RIGHT */
 #right{flex:1;padding:20px 22px;display:flex;flex-direction:column;overflow:hidden;}
 #log-label{font-size:9px;letter-spacing:4px;color:var(--muted);margin-bottom:12px;}
 #log-empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#2a1a4a;font-size:12px;letter-spacing:2px;text-align:center;}
@@ -123,23 +124,47 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 </head>
 <body>
 
-<!-- ══════════ SETUP ══════════ -->
+<!-- ═══════════════════════════════
+     SETUP SCREEN
+═══════════════════════════════ -->
 <div id="setup-screen">
   <div id="setup-card">
     <div id="setup-header">
       <div class="setup-sub">INSOMNIA CORP · MONITOR DE RESERVAS</div>
-      <div class="setup-title">Configuración</div>
+      <div class="setup-title">Configuración inicial</div>
     </div>
     <div class="setup-body">
 
-      <div class="info-note">
-        ℹ️ <strong>Sin API Key.</strong> El monitor descarga la página directamente y compara el contenido entre comprobaciones. Tus datos se guardan solo en <strong>tu navegador</strong>, nunca en ningún servidor.
+      <div class="note green">
+        🔒 <strong>Todo es privado.</strong> Tus claves se guardan únicamente en el <code>localStorage</code> de tu navegador. Nunca pasan por ningún servidor intermediario: van directamente desde tu dispositivo a cada servicio.
       </div>
 
-      <!-- Telegram -->
+      <!-- ── IA PROVIDER ── -->
       <div>
-        <div class="setup-section-title">TELEGRAM <span style="color:#443366">(opcional)</span></div>
-        <div class="setup-fields" style="margin-top:10px">
+        <div class="section-divider">PROVEEDOR DE IA <span style="color:#443366">(obligatorio · gratuito)</span></div>
+        <div class="section-fields">
+          <div class="field">
+            <label>PROVEEDOR</label>
+            <select id="cfg-provider" onchange="onProviderChange()">
+              <option value="groq">Groq (recomendado · muy rápido)</option>
+              <option value="gemini">Google Gemini Flash</option>
+              <option value="openrouter">OpenRouter (modelos variados)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>API KEY</label>
+            <input type="password" id="cfg-ai-key" placeholder="Pega aquí tu API Key…"/>
+            <div class="hint" id="provider-hint">
+              Regístrate gratis en <a href="https://console.groq.com" target="_blank" id="provider-link">console.groq.com</a> → API Keys → Create API Key. Sin tarjeta de crédito.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TELEGRAM ── -->
+      <div>
+        <div class="section-divider">TELEGRAM <span style="color:#443366">(opcional)</span></div>
+        <div class="section-fields">
           <div class="toggle-row" onclick="toggleCfg('tg')">
             <div class="toggle-track" id="cfg-toggle-tg"><div class="toggle-knob"></div></div>
             <span class="toggle-label">Activar avisos por Telegram</span>
@@ -147,22 +172,22 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
           <div id="tg-fields" style="display:none;flex-direction:column;gap:10px;">
             <div class="field">
               <label>BOT TOKEN</label>
-              <input type="password" id="cfg-tg-token" placeholder="123456:ABC-DEF..."/>
-              <div class="hint">Créalo con <strong>@BotFather</strong> → /newbot</div>
+              <input type="password" id="cfg-tg-token" placeholder="123456:ABC-DEF…"/>
+              <div class="hint">Créalo con <strong>@BotFather</strong> en Telegram → /newbot</div>
             </div>
             <div class="field">
               <label>CHAT ID</label>
-              <input id="cfg-tg-chatid" placeholder="-100123456789"/>
+              <input id="cfg-tg-chatid" placeholder="123456789"/>
               <div class="hint">Consíguelo con <strong>@userinfobot</strong> o <strong>@myidbot</strong></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Email -->
+      <!-- ── EMAIL ── -->
       <div>
-        <div class="setup-section-title">EMAIL <span style="color:#443366">(opcional · vía EmailJS)</span></div>
-        <div class="setup-fields" style="margin-top:10px">
+        <div class="section-divider">EMAIL <span style="color:#443366">(opcional · vía EmailJS)</span></div>
+        <div class="section-fields">
           <div class="toggle-row" onclick="toggleCfg('email')">
             <div class="toggle-track" id="cfg-toggle-email"><div class="toggle-knob"></div></div>
             <span class="toggle-label">Activar avisos por email</span>
@@ -173,9 +198,13 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
             <div class="field">
               <label>PUBLIC KEY</label>
               <input type="password" id="cfg-ej-pubkey" placeholder="tu_public_key"/>
-              <div class="hint">Cuenta gratuita en <a href="https://emailjs.com" target="_blank">emailjs.com</a></div>
+              <div class="hint">Cuenta gratuita en <a href="https://emailjs.com" target="_blank">emailjs.com</a> · 200 emails/mes</div>
             </div>
             <div class="field"><label>ENVIAR A</label><input type="email" id="cfg-ej-email" placeholder="tu@email.com"/></div>
+            <div class="note blue" style="font-size:10px;">
+              Variables en tu plantilla EmailJS:<br>
+              <strong>{{to_email}} {{subject}} {{message}} {{url}} {{time}}</strong>
+            </div>
           </div>
         </div>
       </div>
@@ -186,7 +215,9 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
   </div>
 </div>
 
-<!-- ══════════ MONITOR ══════════ -->
+<!-- ═══════════════════════════════
+     MONITOR SCREEN
+═══════════════════════════════ -->
 <div id="monitor-screen">
   <div id="header">
     <div id="status-dot"></div>
@@ -217,7 +248,7 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
         </div>
         <button id="main-btn" onclick="toggleMonitor()">▶ INICIAR</button>
       </div>
-      <div class="panel-section" style="border-bottom:none">
+      <div class="panel-section" style="border-bottom:none;">
         <div class="section-label">CANALES DE AVISO</div>
       </div>
       <div id="channels"></div>
@@ -227,7 +258,7 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
       <div id="log-label">REGISTRO DE ACTIVIDAD</div>
       <div id="log-empty">
         <div>ESPERANDO INICIO</div>
-        <div style="font-size:10px">Pulsa INICIAR para comenzar la monitorización</div>
+        <div style="font-size:10px">Pulsa INICIAR para comenzar</div>
       </div>
       <div id="log-list" style="display:none"></div>
     </div>
@@ -237,28 +268,58 @@ body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monosp
 <div id="alert-overlay"></div>
 
 <script>
-// ─────────────────────────────────────────────────────
-// CONSTANTES
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// CONSTANTS
+// ─────────────────────────────────────────────
 const URL_TO_MONITOR = 'https://www.insomniacorp.com/reserves';
-// Proxy CORS público — convierte la respuesta HTML en texto legible desde el navegador
-const PROXY = 'https://api.allorigins.win/get?url=';
-const STORAGE_KEY = 'insomnia_monitor_cfg_v2';
+const CORS_PROXY     = 'https://api.allorigins.win/get?url=';
+const STORAGE_KEY    = 'insomnia_monitor_cfg_v4';
 
-// ─────────────────────────────────────────────────────
+// Provider configs
+const PROVIDERS = {
+  groq: {
+    name: 'Groq',
+    endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+    model: 'llama-3.3-70b-versatile',
+    hint: 'Regístrate gratis en <a href="https://console.groq.com" target="_blank">console.groq.com</a> → API Keys → Create API Key. Sin tarjeta de crédito.',
+    authHeader: key => ({ 'Authorization': 'Bearer ' + key }),
+  },
+  gemini: {
+    name: 'Google Gemini',
+    endpoint: key => `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`,
+    model: 'gemini-2.0-flash',
+    hint: 'Crea tu key gratis en <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a> → Get API Key. Sin tarjeta.',
+    authHeader: key => ({ 'Authorization': 'Bearer ' + key }),
+  },
+  openrouter: {
+    name: 'OpenRouter',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    model: 'meta-llama/llama-3.3-70b-instruct:free',
+    hint: 'Regístrate gratis en <a href="https://openrouter.ai" target="_blank">openrouter.ai</a> → Keys. Modelos gratuitos disponibles sin tarjeta.',
+    authHeader: key => ({ 'Authorization': 'Bearer ' + key, 'HTTP-Referer': location.origin }),
+  },
+};
+
+// ─────────────────────────────────────────────
 // CONFIG
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
 let cfg = {};
 let cfgToggles = { tg: false, email: false };
 
 function loadConfig() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  catch(e) { return {}; }
 }
 function persistConfig(c) { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); }
 
-// ─────────────────────────────────────────────────────
-// SETUP
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// SETUP UI
+// ─────────────────────────────────────────────
+function onProviderChange() {
+  const p = PROVIDERS[document.getElementById('cfg-provider').value];
+  document.getElementById('provider-hint').innerHTML = p.hint;
+}
+
 function toggleCfg(key) {
   cfgToggles[key] = !cfgToggles[key];
   document.getElementById('cfg-toggle-' + key).classList.toggle('on', cfgToggles[key]);
@@ -270,7 +331,33 @@ function saveConfig() {
   const errEl = document.getElementById('setup-error');
   errEl.style.display = 'none';
 
+  const aiKey    = document.getElementById('cfg-ai-key').value.trim();
+  const provider = document.getElementById('cfg-provider').value;
+
+  if (!aiKey) {
+    errEl.textContent = '⚠ La API Key es obligatoria.';
+    errEl.style.display = 'block'; return;
+  }
+  if (cfgToggles.tg) {
+    if (!document.getElementById('cfg-tg-token').value.trim() ||
+        !document.getElementById('cfg-tg-chatid').value.trim()) {
+      errEl.textContent = '⚠ Rellena Token y Chat ID de Telegram o desactívalo.';
+      errEl.style.display = 'block'; return;
+    }
+  }
+  if (cfgToggles.email) {
+    if (!document.getElementById('cfg-ej-service').value.trim() ||
+        !document.getElementById('cfg-ej-template').value.trim() ||
+        !document.getElementById('cfg-ej-pubkey').value.trim() ||
+        !document.getElementById('cfg-ej-email').value.trim()) {
+      errEl.textContent = '⚠ Rellena todos los campos de Email o desactívalo.';
+      errEl.style.display = 'block'; return;
+    }
+  }
+
   cfg = {
+    provider,
+    aiKey,
     tg: cfgToggles.tg ? {
       token:  document.getElementById('cfg-tg-token').value.trim(),
       chatId: document.getElementById('cfg-tg-chatid').value.trim(),
@@ -283,34 +370,27 @@ function saveConfig() {
     } : null,
   };
 
-  // Validate telegram if enabled
-  if (cfg.tg && (!cfg.tg.token || !cfg.tg.chatId)) {
-    errEl.textContent = '⚠ Rellena el Token y Chat ID de Telegram, o desactívalo.';
-    errEl.style.display = 'block'; return;
-  }
-  if (cfg.email && (!cfg.email.serviceId || !cfg.email.templateId || !cfg.email.publicKey || !cfg.email.toEmail)) {
-    errEl.textContent = '⚠ Rellena todos los campos de Email, o desactívalo.';
-    errEl.style.display = 'block'; return;
-  }
-
   persistConfig(cfg);
   showMonitor();
 }
 
 function openSettings() {
   stopMonitor();
-  // Pre-fill
+  document.getElementById('cfg-provider').value = cfg.provider || 'groq';
+  onProviderChange();
+  document.getElementById('cfg-ai-key').value = cfg.aiKey || '';
+  ['tg', 'email'].forEach(key => {
+    if (cfg[key]) {
+      cfgToggles[key] = true;
+      document.getElementById('cfg-toggle-' + key).classList.add('on');
+      document.getElementById(key + '-fields').style.display = 'flex';
+    }
+  });
   if (cfg.tg) {
-    cfgToggles.tg = true;
-    document.getElementById('cfg-toggle-tg').classList.add('on');
-    document.getElementById('tg-fields').style.display = 'flex';
     document.getElementById('cfg-tg-token').value  = cfg.tg.token || '';
     document.getElementById('cfg-tg-chatid').value = cfg.tg.chatId || '';
   }
   if (cfg.email) {
-    cfgToggles.email = true;
-    document.getElementById('cfg-toggle-email').classList.add('on');
-    document.getElementById('email-fields').style.display = 'flex';
     document.getElementById('cfg-ej-service').value  = cfg.email.serviceId || '';
     document.getElementById('cfg-ej-template').value = cfg.email.templateId || '';
     document.getElementById('cfg-ej-pubkey').value   = cfg.email.publicKey || '';
@@ -329,28 +409,29 @@ function showMonitor() {
 function renderChannels() {
   const wrap = document.getElementById('channels');
   wrap.innerHTML = '';
+  const provName = PROVIDERS[cfg.provider]?.name || cfg.provider;
   const items = [
-    { icon:'✈', name:'Telegram', detail: cfg.tg?.chatId ? 'Chat: ' + cfg.tg.chatId : 'No configurado', on: !!cfg.tg },
-    { icon:'✉', name:'Email',    detail: cfg.email?.toEmail || 'No configurado', on: !!cfg.email },
-    { icon:'🔔', name:'Browser', detail: Notification.permission === 'granted' ? 'Permiso concedido' : 'Pulsa para activar', on: Notification.permission === 'granted' },
+    { icon:'🤖', name: provName + ' AI',  detail: 'Detección inteligente de fechas', on: !!cfg.aiKey },
+    { icon:'✈',  name:'Telegram',          detail: cfg.tg?.chatId ? 'Chat ID: ' + cfg.tg.chatId : 'No configurado', on: !!cfg.tg },
+    { icon:'✉',  name:'Email',             detail: cfg.email?.toEmail || 'No configurado', on: !!cfg.email },
+    { icon:'🔔', name:'Browser',           detail: Notification.permission === 'granted' ? 'Permiso concedido' : 'Pulsa para activar', on: Notification.permission === 'granted', clickable: Notification.permission !== 'granted' },
   ];
   items.forEach(item => {
     const row = document.createElement('div');
-    row.className = 'channel-row';
-    if (item.name === 'Browser' && !item.on) row.style.cursor = 'pointer';
+    row.className = 'channel-row' + (item.clickable ? ' clickable' : '');
     row.innerHTML = `<div><div class="channel-name">${item.icon} ${item.name}</div><div class="channel-detail">${item.detail}</div></div>
       <span class="cbadge ${item.on?'on':'off'}">${item.on?'✓ ACTIVO':'INACTIVO'}</span>`;
-    if (item.name === 'Browser' && !item.on) row.onclick = requestBrowserPerm;
+    if (item.clickable) row.onclick = requestBrowserPerm;
     wrap.appendChild(row);
   });
 }
 
-// ─────────────────────────────────────────────────────
-// MONITOR CORE
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// MONITOR
+// ─────────────────────────────────────────────
 let isRunning = false, intervalMs = 300000;
 let checksCount = 0, alertsCount = 0;
-let previousHash = null, previousText = null;
+let previousSummary = null;
 let mainTimer = null, countdownTimer = null;
 
 document.querySelectorAll('.interval-btn').forEach(btn => {
@@ -372,7 +453,7 @@ async function startMonitor() {
   btn.textContent = '⏹ DETENER'; btn.classList.add('stop');
   document.querySelectorAll('.interval-btn').forEach(b => b.disabled = true);
   setStatus('checking');
-  addLog('sys', `▶ Monitor iniciado · ${fmtInterval(intervalMs)}`);
+  addLog('sys', `▶ Monitor iniciado · ${fmtInterval(intervalMs)} · ${PROVIDERS[cfg.provider]?.name}`);
   await runCheck();
   scheduleNext();
 }
@@ -398,7 +479,8 @@ function scheduleNext() {
     const rem = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
     document.getElementById('countdown-num').textContent =
       String(Math.floor(rem/60)).padStart(2,'0') + ':' + String(rem%60).padStart(2,'0');
-    document.getElementById('progress-bar').style.width = ((1 - rem/(intervalMs/1000))*100) + '%';
+    document.getElementById('progress-bar').style.width =
+      ((1 - rem / (intervalMs/1000)) * 100) + '%';
   }, 1000);
   mainTimer = setTimeout(async () => {
     clearInterval(countdownTimer);
@@ -407,45 +489,38 @@ function scheduleNext() {
   }, intervalMs);
 }
 
+// ─────────────────────────────────────────────
+// CORE CHECK
+// ─────────────────────────────────────────────
 async function runCheck() {
   setStatus('checking');
-  addLog('info', '🔍 Comprobando reservas…');
+  addLog('info', '🔍 Descargando página de reservas…');
+
   try {
-    const html = await fetchPage();
-    // Extraemos el texto relevante del body (sin scripts ni estilos) para comparar
-    const text = extractText(html);
-    const hash = simpleHash(text);
+    // 1. Fetch page via CORS proxy
+    const pageText = await fetchPage();
+    addLog('info', '🤖 Analizando contenido con IA…');
 
-    if (previousHash === null) {
-      // Primera comprobación: guardar estado inicial
-      previousHash = hash;
-      previousText = text;
-      checksCount++;
-      document.getElementById('stat-checks').textContent = checksCount;
-      setStatus('ok');
-      addLog('ok', '✓ Estado inicial registrado — esperando cambios');
-      return;
-    }
-
+    // 2. Analyze with AI
+    const result = await analyzeWithAI(pageText, previousSummary);
     checksCount++;
     document.getElementById('stat-checks').textContent = checksCount;
+    previousSummary = result.summary;
 
-    if (hash !== previousHash) {
-      // Detectar qué cambió
-      const diff = detectChanges(previousText, text);
-      previousHash = hash;
-      previousText = text;
-
+    if (result.hasNewReservations) {
       setStatus('alert');
       alertsCount++;
       document.getElementById('stat-alerts').textContent = alertsCount;
       document.getElementById('stat-alerts').style.color = 'var(--red)';
-      addLog('alert', '🚨 ¡LA PÁGINA HA CAMBIADO!', diff);
-      await sendAlerts(diff);
+      addLog('alert', '🚨 ¡NUEVAS FECHAS DISPONIBLES!', result.details);
+      if (result.availableSlots?.length) {
+        addLog('slots', '📅 ' + result.availableSlots.join('  ·  '));
+      }
+      await sendAlerts(result.details, result.availableSlots);
       playBeep();
     } else {
       setStatus('ok');
-      addLog('ok', '✓ Sin cambios detectados');
+      addLog('ok', '✓ Sin cambios — ' + result.summary);
     }
   } catch(err) {
     setStatus('ok');
@@ -454,64 +529,124 @@ async function runCheck() {
 }
 
 async function fetchPage() {
-  const res = await fetch(PROXY + encodeURIComponent(URL_TO_MONITOR));
-  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const res = await fetch(CORS_PROXY + encodeURIComponent(URL_TO_MONITOR));
+  if (!res.ok) throw new Error('Proxy HTTP ' + res.status);
   const data = await res.json();
-  if (!data.contents) throw new Error('Respuesta vacía del proxy');
-  return data.contents;
-}
+  if (!data.contents) throw new Error('El proxy devolvió una respuesta vacía');
 
-function extractText(html) {
-  // Eliminar scripts, styles, y tags HTML para quedarnos con el texto puro
-  return html
+  // Strip scripts, styles and tags — keep readable text, max 12000 chars
+  const text = data.contents
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .slice(0, 12000);
+
+  if (text.length < 50) throw new Error('Página vacía o bloqueada por el proxy');
+  return text;
 }
 
-function simpleHash(str) {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = ((h << 5) - h) + str.charCodeAt(i);
-    h |= 0;
+async function analyzeWithAI(pageText, prevSummary) {
+  const isFirst = !prevSummary;
+  const provider = PROVIDERS[cfg.provider];
+
+  const systemPrompt = `Eres un asistente que analiza páginas web de reservas. 
+Tu única tarea es detectar si hay nuevas fechas o slots de reserva disponibles.
+Responde SIEMPRE y ÚNICAMENTE con un objeto JSON válido, sin backticks ni texto adicional.`;
+
+  const userPrompt = isFirst
+    ? `Analiza este contenido de la página de reservas de Insomnia Corp y describe qué fechas o slots están disponibles actualmente.
+
+CONTENIDO DE LA PÁGINA:
+${pageText}
+
+Responde con este JSON exacto:
+{"summary":"describe brevemente qué fechas/slots hay disponibles o si no hay ninguno","hasNewReservations":false,"details":"estado inicial registrado","availableSlots":["lista de fechas o slots si los hay, si no hay pon array vacío"]}`
+
+    : `Compara el estado actual de reservas con el estado anterior y determina si han aparecido NUEVAS fechas o slots.
+
+ESTADO ANTERIOR: "${prevSummary}"
+
+CONTENIDO ACTUAL DE LA PÁGINA:
+${pageText}
+
+Responde con este JSON exacto:
+{"summary":"describe el estado actual de reservas","hasNewReservations":true_SOLO_si_hay_fechas_nuevas_que_antes_NO_existían,"details":"qué ha cambiado exactamente, o Sin cambios si todo igual","availableSlots":["solo las fechas o slots NUEVOS que han aparecido"]}`;
+
+  // Build request body (OpenAI-compatible format — works for Groq, Gemini, OpenRouter)
+  const body = {
+    model: provider.model,
+    temperature: 0,
+    max_tokens: 500,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user',   content: userPrompt  },
+    ],
+  };
+
+  // Determine endpoint
+  const endpoint = typeof provider.endpoint === 'function'
+    ? provider.endpoint(cfg.aiKey)
+    : provider.endpoint;
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...provider.authHeader(cfg.aiKey),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error?.message || `${provider.name} API error ${res.status}`);
   }
-  return h;
+
+  const data = await res.json();
+  const text = data.choices?.[0]?.message?.content || '';
+  if (!text.trim()) throw new Error('La IA devolvió una respuesta vacía');
+
+  const clean = text.replace(/```json|```/g, '').trim();
+
+  // Find the JSON object in the response
+  const jsonMatch = clean.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) throw new Error('La IA no devolvió un JSON válido: ' + clean.slice(0, 100));
+
+  return JSON.parse(jsonMatch[0]);
 }
 
-function detectChanges(oldText, newText) {
-  const oldLen = oldText.length;
-  const newLen = newText.length;
-  const diff = newLen - oldLen;
-  if (diff > 0) return `Se han añadido ~${diff} caracteres a la página. Posible nuevo contenido disponible.`;
-  if (diff < 0) return `Se han eliminado ~${Math.abs(diff)} caracteres de la página.`;
-  return 'El contenido de la página ha cambiado (misma longitud, distinto texto).';
-}
-
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
 // ALERTS
-// ─────────────────────────────────────────────────────
-async function sendAlerts(details) {
-  const msg = `🚨 ¡LA PÁGINA DE RESERVAS HA CAMBIADO!\n\n${details}\n\n🔗 ${URL_TO_MONITOR}\n⏰ ${new Date().toLocaleString('es-ES')}`;
+// ─────────────────────────────────────────────
+async function sendAlerts(details, slots) {
+  const slotText = slots?.length
+    ? '\n\n📅 Fechas disponibles:\n' + slots.map(s => '  • ' + s).join('\n')
+    : '';
+  const fullMsg = `🚨 ¡NUEVAS RESERVAS DISPONIBLES!\n\n${details}${slotText}\n\n🔗 ${URL_TO_MONITOR}\n⏰ ${new Date().toLocaleString('es-ES')}`;
 
   if (cfg.tg?.token && cfg.tg?.chatId) {
     try {
-      await sendTelegram(cfg.tg.token, cfg.tg.chatId,
-        `🚨 <b>¡RESERVAS INSOMNIA CORP!</b>\n\n${details}\n\n🔗 ${URL_TO_MONITOR}`);
+      await sendTelegram(
+        cfg.tg.token, cfg.tg.chatId,
+        `🚨 <b>¡NUEVAS RESERVAS!</b>\n\n${details}${slotText.replace(/•/g,'▸')}\n\n🔗 <a href="${URL_TO_MONITOR}">Reservar ahora →</a>`
+      );
       addLog('ntfy', '✈ Telegram enviado');
     } catch(e) { addLog('error', '✈ Telegram: ' + e.message); }
   }
 
   if (cfg.email?.serviceId) {
     try {
-      await sendEmailJS(cfg.email, msg);
+      await sendEmailJS(cfg.email, fullMsg);
       addLog('ntfy', '✉ Email enviado a ' + cfg.email.toEmail);
     } catch(e) { addLog('error', '✉ Email: ' + e.message); }
   }
 
   if (Notification.permission === 'granted') {
-    new Notification('🚨 ¡Reservas Insomnia Corp!', { body: details });
+    new Notification('🚨 ¡Reservas Insomnia Corp!', {
+      body: (slots?.length ? slots.slice(0,3).join(', ') + '\n' : '') + details
+    });
   }
 }
 
@@ -519,9 +654,9 @@ async function sendTelegram(token, chatId, text) {
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' })
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: false })
   });
-  if (!res.ok) { const e = await res.json(); throw new Error(e.description || 'Error'); }
+  if (!res.ok) { const e = await res.json(); throw new Error(e.description || 'Error desconocido'); }
 }
 
 async function sendEmailJS(ecfg, msg) {
@@ -532,13 +667,14 @@ async function sendEmailJS(ecfg, msg) {
       service_id: ecfg.serviceId, template_id: ecfg.templateId, user_id: ecfg.publicKey,
       template_params: {
         to_email: ecfg.toEmail,
-        subject: '🚨 ¡Reservas Insomnia Corp - Cambio detectado!',
-        message: msg, url: URL_TO_MONITOR,
-        time: new Date().toLocaleString('es-ES')
+        subject:  '🚨 ¡Nuevas reservas disponibles – Insomnia Corp!',
+        message:  msg,
+        url:      URL_TO_MONITOR,
+        time:     new Date().toLocaleString('es-ES'),
       }
     })
   });
-  if (!res.ok) throw new Error('EmailJS ' + res.status);
+  if (!res.ok) throw new Error('EmailJS error ' + res.status);
 }
 
 async function requestBrowserPerm() {
@@ -547,12 +683,12 @@ async function requestBrowserPerm() {
   renderChannels();
 }
 
-// ─────────────────────────────────────────────────────
-// UI
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// UI HELPERS
+// ─────────────────────────────────────────────
 function setStatus(s) {
-  const colors = {idle:'#4a4a6a', checking:'#f0c040', alert:'#ff4455', ok:'#44dd88'};
-  const labels = {idle:'EN ESPERA', checking:'COMPROBANDO…', alert:'¡CAMBIO DETECTADO!', ok:'SIN CAMBIOS'};
+  const colors = {idle:'#4a4a6a',checking:'#f0c040',alert:'#ff4455',ok:'#44dd88'};
+  const labels = {idle:'EN ESPERA',checking:'ANALIZANDO…',alert:'¡NUEVAS FECHAS!',ok:'SIN CAMBIOS'};
   const c = colors[s];
   const dot = document.getElementById('status-dot');
   dot.style.background = c; dot.style.boxShadow = `0 0 14px ${c}`;
@@ -562,14 +698,14 @@ function setStatus(s) {
   document.getElementById('alert-overlay').style.display = s === 'alert' ? 'block' : 'none';
 }
 
-function addLog(type, message, details) {
+function addLog(type, msg, details) {
   document.getElementById('log-empty').style.display = 'none';
   const list = document.getElementById('log-list');
   list.style.display = 'flex';
-  const time = new Date().toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const time = new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const div = document.createElement('div');
   div.className = 'log-entry ' + type;
-  div.innerHTML = `<span class="lt">${time}</span><span class="lm">${message}</span>` +
+  div.innerHTML = `<span class="lt">${time}</span><span class="lm">${msg}</span>` +
     (details ? `<div class="ld">${details}</div>` : '');
   list.insertBefore(div, list.firstChild);
   if (list.children.length > 60) list.removeChild(list.lastChild);
@@ -593,12 +729,11 @@ function fmtInterval(ms) {
   return ms < 60000 ? (ms/1000)+'s' : (ms/60000)+' min';
 }
 
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
 // INIT
-// ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────
 cfg = loadConfig();
-// Si ya hay config guardada, ir directo al monitor
-if (cfg.tg !== undefined || cfg.email !== undefined) {
+if (cfg.aiKey) {
   showMonitor();
 } else {
   document.getElementById('setup-screen').style.display = 'flex';
